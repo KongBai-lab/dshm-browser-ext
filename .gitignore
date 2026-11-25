@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 测试产物 / 日志
+*.log
+out/
+*.out
+check_report.json
+
+# 打包产物（由 CI 或本地脚本生成，不入库）
+*.zip
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

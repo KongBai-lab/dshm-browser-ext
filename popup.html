@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>DSHM Local Bridge</title>
+<style>
+  body { font: 13px/1.5 system-ui, -apple-system, "HarmonyOS Sans SC", sans-serif; width: 340px; margin: 0; padding: 12px; background: #fff; color: #222; }
+  h1 { font-size: 14px; margin: 0 0 2px; }
+  .ver { color: #888; font-size: 12px; margin-bottom: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #bbb; flex: none; }
+  .dot.ok { background: #16a34a; }
+  .dot.warn { background: #f59e0b; }
+  .dot.bad { background: #dc2626; }
+  #state { font-weight: 600; }
+  .meta { color: #555; font-size: 12px; word-break: break-all; }
+  .meta b { color: #333; font-weight: 600; }
+  button { padding: 5px 10px; border: 1px solid #ccc; border-radius: 6px; background: #f6f6f6; cursor: pointer; font: inherit; }
+  button.primary { background: #2b5cff; border-color: #2b5cff; color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  .hint { color: #666; font-size: 12px; margin-top: 10px; }
+  code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+  pre#selftest-out { margin: 8px 0 0; padding: 8px; max-height: 220px; overflow: auto; background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  pre#selftest-out:empty { display: none; }
+</style>
+</head>
+<body>
+  <h1>DSHM Local Bridge</h1>
+  <div class="ver" id="ver">v0.4.0 · 官方 19390 桥兼容客户端</div>
+
+  <div class="row"><span id="dot" class="dot"></span><span id="state">读取中…</span></div>
+  <div class="meta">桥地址：<b id="target">-</b></div>
+  <div class="meta">重连：<b id="retry">-</b></div>
+  <div class="meta" id="error-line" style="display:none">最近错误：<b id="last-error">-</b></div>
+
+  <div class="row">
+    <button id="btn-reconnect" class="primary">重连</button>
+    <button id="btn-options">设置</button>
+    <button id="btn-selftest">自测</button>
+  </div>
+  <pre id="selftest-out"></pre>
+
+  <div class="hint">
+    连上后 DSHM 侧 <code>browser_status</code> 应显示 <code>connected=1</code>。<br />
+    本扩展只连本机回环 127.0.0.1，不访问任何远程服务；<code>close</code> 工具不实现（不关用户页面）。
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

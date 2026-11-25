@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>DSHM Local Bridge 设置</title>
+<style>
+  body { font: 14px/1.6 system-ui, -apple-system, "HarmonyOS Sans SC", sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; color: #222; background: #fff; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 18px; }
+  fieldset { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px 18px; margin: 0 0 18px; }
+  legend { padding: 0 6px; font-weight: 600; }
+  label { display: block; font-size: 13px; color: #333; margin: 10px 0 4px; font-weight: 600; }
+  input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+  .hint { color: #666; font-size: 12px; margin-top: 6px; }
+  .hint code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  button { padding: 8px 14px; border: 1px solid #ccc; border-radius: 8px; background: #f6f6f6; cursor: pointer; font: inherit; }
+  button.primary { background: #2b5cff; border-color: #2b5cff; color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  #status { margin-top: 14px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+  #status.ok { color: #15803d; }
+  #status.bad { color: #b91c1c; }
+  .warn { color: #b45309; font-size: 12px; margin-top: 6px; display: none; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 2px 0; font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+  <h1>DSHM Local Bridge 设置</h1>
+  <div class="sub">v0.4.0 · 连接 DSHM 宿主的官方浏览器桥（仅本机回环，默认 127.0.0.1:19390）。</div>
+
+  <fieldset>
+    <legend>连接配置</legend>
+    <label for="ws-url">WS 地址</label>
+    <input id="ws-url" type="text" spellcheck="false" autocomplete="off" placeholder="ws://127.0.0.1:19390/browser-bridge" />
+    <div class="hint">默认 <code>ws://127.0.0.1:19390/browser-bridge</code>；宿主换端口时（DSHM_BROWSER_PORT）改成对应端口。token 不需要写在地址里，保存时会自动拼接。地址必须是本机回环（127.0.0.1 / localhost / ::1），否则保存会被拒绝。</div>
+    <div id="warn-loopback" class="warn">注意：这个地址不是本机回环地址。扩展强制只连本机回环（127.0.0.1 / localhost / ::1），“保存并重连”和“测试连接”都会拒绝该地址。</div>
+
+    <label for="token">token</label>
+    <input id="token" type="password" spellcheck="false" autocomplete="off" placeholder="与宿主 DSHM_BROWSER_TOKEN 一致" />
+    <div class="hint">宿主默认 token 与扩展默认值一致；只有用环境变量改过宿主 token 时才需要在这里覆盖。</div>
+
+    <div class="row">
+      <button id="btn-save" class="primary">保存并重连</button>
+      <button id="btn-test">测试连接</button>
+      <button id="btn-reset">恢复默认值</button>
+    </div>
+    <div id="status"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>能力与边界</legend>
+    <ul>
+      <li>提供的工具：navigate / get_text / get_tree / click / type / tabs / select_tab / network（外加只回错误码的 close）。</li>
+      <li>navigate 只允许 http/https；浏览器内置页（chrome:// / edge:// / about: 等）无法注入脚本。</li>
+      <li>WS 连接强制本机回环（127.0.0.1 / localhost / ::1），非回环地址保存即被拒绝。</li>
+      <li>get_tree 最多 400 个可交互元素（data-dshm-ref 编号），click/type 依赖该编号，页面刷新后 ref 会失效。</li>
+      <li>close 不做任何关闭动作：宿主 autoClose 只传 reason，无法区分 DSHM 拉起的页面与用户自己的页面，误关风险不可接受。</li>
+      <li>结果大小：text 100KB / tree 200KB / 单帧 256KB；超限会截断或返回 TOO_LARGE。</li>
+    </ul>
+  </fieldset>
+
+  <fieldset>
+    <legend>排障提示</legend>
+    <ul>
+      <li>连不上先确认 DSHM 宿主已启动（浏览器桥监听 127.0.0.1:19390），再用“测试连接”验证 token。</li>
+      <li>“测试连接”只做一次 5 秒内的临时握手（不写配置）；握手成功的瞬间宿主会把它短暂列为客户端，onopen 后立即关闭（窗口 &lt;1s），通过即说明地址与 token 都正确。</li>
+      <li>状态端点：<code>http://127.0.0.1:3120/dshm-browser/status</code> 能看到 clients 与 displayName。</li>
+      <li>宿主超时后会静默丢弃迟到回执；扩展内部超时更短（navigate 10s、其余 8s），这是刻意设计。</li>
+    </ul>
+  </fieldset>
+
+  <script src="options.js"></script>
+</body>
+</html>

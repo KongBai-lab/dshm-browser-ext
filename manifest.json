@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "DSHM Local Bridge",
+  "version": "0.4.0",
+  "description": "把本机浏览器接给 DSHM 官方 19390 桥：页面文本/可交互元素树/导航/点击/输入/标签页/资源时序（仅连本机回环）。",
+  "permissions": ["tabs", "scripting", "storage", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "DSHM Local Bridge" },
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}
